@@ -305,8 +305,11 @@ The demo (`app.py`) is already wired for the moment this finishes — see
 | Avg. completion length | 23.6 words | 291.5 words | **12.4×** |
 | Dataset size | 45 rows | 45 rows | unchanged |
 
-The percentile move is the headline: the corpus went from the **bottom 8.2%**
-of the legal domain to the **top third (31.5%)** without adding a single row.
+The percentile move is the headline: the corpus went from the **8.2nd
+percentile** of the legal domain to the **31.5th percentile** — a 3.84×
+improvement in relative standing — without adding a single row. (A 31.5th
+percentile still leaves 68.5% of legal datasets scoring higher, so this is
+meaningful progress rather than a claim of domain leadership.)
 
 ### 6b. Custom domain compliance rubric — all 45 pairs
 
