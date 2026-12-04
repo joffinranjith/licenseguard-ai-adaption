@@ -160,6 +160,14 @@ Across the 45 rows the Adaption `Checklist Verification` recipe scored
 | **Language** | English 98% · German 2% |
 | **Baseline tone** | Informative 42% · Cautious 40% · Analytical 9% · other 9% |
 
+<sub>**Two footnotes, stated plainly.** The composition figures above are
+Adaption's classifier output, reported as-is. The German 2% slice lands below
+the classifier's per-row visibility in the rendered text — a word-boundary
+scan of both CSVs finds no German-dominant row — so treat it as a
+classifier-level signal rather than a bilingual subset. The tone row is
+likewise a classifier summary and does not sum to a clean 100% in the
+platform UI.</sub>
+
 The corpus is deliberately legal-dominant with a thin code slice, because the
 failure mode being trained against is *legal reasoning presented as code
 advice* — a model that pattern-matches on library names instead of reading
@@ -167,7 +175,8 @@ the licence.
 
 ### Coverage taxonomy
 
-**30 distinct licences and legal instruments** appear across the corpus.
+**30 distinct licences and legal instruments** appear across the corpus,
+verified by word-boundary scan of the adapted completions.
 
 **Open-source software licences**
 
