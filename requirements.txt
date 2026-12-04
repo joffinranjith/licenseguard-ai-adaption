@@ -1,0 +1,6 @@
+# LicenseGuard-AI runtime dependencies
+# The demo needs no API key and no model download: retrieval runs over the
+# bundled 45-pair knowledge base.
+
+gradio>=4.0.0
+matplotlib>=3.7.0

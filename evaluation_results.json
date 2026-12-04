@@ -1,0 +1,124 @@
+{
+  "summary": {
+    "total_pairs": 45,
+    "avg_words_before": 23.6,
+    "avg_words_after": 291.5,
+    "structure_before": 2.71,
+    "structure_after": 10.0,
+    "actionability_before": 2.15,
+    "actionability_after": 9.48,
+    "trap_awareness_before": 1.0,
+    "trap_awareness_after": 9.22,
+    "term_retention_before": 8.93,
+    "term_retention_after": 10.0,
+    "composite_before": 3.36,
+    "composite_after": 9.65
+  },
+  "samples": [
+    {
+      "prompt": "Can I use an MIT-licensed Python library inside a closed-source commercial SaaS product without releasing my source code?",
+      "original": "Yes. The MIT License permits commercial use, modification, and proprietary distribution as long as you preserve the original copyright notice and license text.",
+      "adapted": "### Verdict\n**Yes.** You may integrate an MIT-licensed Python library into a closed-source commercial SaaS product without releasing your proprietary source code. The MIT License is permissive and imposes no \"copyleft\" obligations that would force the disclosure of your application's code, even in a network-accessible (SaaS) environment.\n\n### Permitted Uses\n*   **Private Modification:** You may modify the library's source code internally to fit your SaaS architecture without publishing those changes.\n*   **Proprietary Linking:** You may statically or dynamically link the library with your closed-source code to create a composite work.\n*   **Commercial Distribution:** You may offer the resulting software as a paid service or sell copies of the binary without paying royalties to the original authors.\n*   **SaaS Deployment:** You may host the software on your servers and provide access to users over a network without triggering any source code release requirements.\n\n### Mandatory Obligations\n*   **Preserve Copyright Notice:** You must retain the original copyright notice and the full text of the MIT License in at least one place within your product distribution (e.g., in an \"About\" screen, a legal documentation file, or the software's header comments).\n*   **Include License Text:** If you distribute binary copies of your software to clients (even if the SaaS logic runs on your server, ensure any client-side components or distributed packages include the license), the license text must accompany them.\n*   **No Endorsement Claim:** You cannot use the names of the original authors or contributors to endorse or promote your derived product without specific prior written permission (a standard clause in the MIT License).\n\n### Common Trap\n**Confusing SaaS with Distribution:** Do not confuse the MIT License with the AGPL (Affero GPL). While the AGPL requires source code release if the software is accessed over a network, the MIT License does not. However, a frequent compliance failure occurs when developers strip the license header from the source files during minification, bundling, or container optimization. Even if the code is not \"distributed\" in the traditional sense, maintaining the license notice within the deployed artifact or accompanying documentation is a strict requirement to maintain the license grant.",
+      "orig_score": {
+        "words": 23,
+        "structure": 2.0,
+        "actionability": 0.0,
+        "trap_awareness": 0.0,
+        "term_retention": 5.0,
+        "composite": 1.5
+      },
+      "adap_score": {
+        "words": 351,
+        "structure": 10.0,
+        "actionability": 10.0,
+        "trap_awareness": 10.0,
+        "term_retention": 10.0,
+        "composite": 10.0
+      }
+    },
+    {
+      "prompt": "What happens if I sue a company for patent infringement while using their Apache 2.0 licensed software?",
+      "original": "Under Apache 2.0 Section 3, your patent license from that contributor automatically terminates on the date you file patent litigation alleging the software infringes your patent.",
+      "adapted": "### Developer Compliance Brief: Apache 2.0 Patent Retaliation\n\n**Verdict**\nFiling a patent infringement lawsuit alleging the software constitutes direct or contributory infringement triggers the immediate, automatic termination of your patent licenses under Section 3 of the Apache License, Version 2.0. However, this retaliation clause is specific to the patent grant; it does not automatically terminate the copyright license granted under Section 2.\n\n**Permitted Uses**\nYou may continue to use, modify, and distribute the software under the copyright grant, provided you remain in compliance with all other license terms, even after initiating patent litigation. \n\n**Mandatory Obligations**\nTo maintain your patent grants, you must refrain from instituting patent litigation—including cross-claims or counterclaims—against any entity alleging that the Work or its Contributions constitute direct or indirect patent infringement. Instituting such litigation mandates the acceptance of patent license termination as of the date the suit is filed.\n\n**Common Trap**\nAssuming the Section 3 termination clause automatically cancels the entire Apache 2.0 license. Because the retaliation clause is strictly limited to patent rights and the copyright license remains intact, licensors cannot successfully countersue for copyright infringement based solely on the act of filing a patent lawsuit. However, strategic precedent indicates that licensors may still attempt to argue total license termination under Section 9, so defensive strategies must account for this risk.",
+      "orig_score": {
+        "words": 26,
+        "structure": 2.0,
+        "actionability": 0.0,
+        "trap_awareness": 0.0,
+        "term_retention": 10.0,
+        "composite": 2.5
+      },
+      "adap_score": {
+        "words": 216,
+        "structure": 10.0,
+        "actionability": 6.67,
+        "trap_awareness": 10.0,
+        "term_retention": 10.0,
+        "composite": 9.0
+      }
+    },
+    {
+      "prompt": "If my proprietary desktop app statically links a GPLv3 C++ library, do I have to open-source my entire application?",
+      "original": "Yes. GPLv3 is strong copyleft; statically linking a GPLv3 library creates a derivative work, requiring the entire combined application to be licensed under GPLv3.",
+      "adapted": "**Verdict**\nYes. Statically linking a proprietary desktop application against a GPLv3 C++ library creates a derivative work. Distributing this combined work mandates that the entire proprietary application be licensed and released under the GPLv3.\n\n**Permitted Uses**\nInternal use, modification, and static linking are permitted without source disclosure as long as the resulting binary is not distributed to third parties. External distribution is permitted only if the entire combined work is licensed under GPLv3 terms. Alternatively, the library may be used as a separate process communicating via formal protocols (e.g., sockets, pipes, command-line arguments) rather than direct linking.\n\n**Mandatory Obligations**\nIf distributed, you must license the entire combined work under GPLv3 and provide the complete corresponding source code of the proprietary application to all recipients. You must include the GPLv3 license text and preserve all copyright notices. Under GPLv3 Section 6, if conveyed in a User Product, you must also provide the installation information necessary for the recipient to modify and reinstall the software.\n\n**Common Trap**\nConfusing GPLv3 with the LGPL. Under LGPLv3, static linking is permitted while maintaining the proprietary status of the main application, provided you allow the user to relink the application with a modified version of the library (e.g., by providing object files). GPLv3 does not offer this exception; both static and dynamic linking generally trigger full copyleft requirements for the whole work.\n\n*Disclaimer: This information is for educational purposes and does not constitute formal legal advice.*",
+      "orig_score": {
+        "words": 24,
+        "structure": 2.0,
+        "actionability": 0.0,
+        "trap_awareness": 0.0,
+        "term_retention": 10.0,
+        "composite": 2.5
+      },
+      "adap_score": {
+        "words": 240,
+        "structure": 10.0,
+        "actionability": 10.0,
+        "trap_awareness": 10.0,
+        "term_retention": 10.0,
+        "composite": 10.0
+      }
+    },
+    {
+      "prompt": "Does running a modified AGPLv3 database on our backend servers without distributing binaries require releasing our modified source code?",
+      "original": "Yes. Unlike standard GPLv3, AGPLv3 Section 13 triggers source-code disclosure whenever users interact with the modified software remotely over a computer network.",
+      "adapted": "**Verdict**\n**Source code disclosure is mandatory.** Under the GNU Affero General Public License version 3 (AGPLv3), modifying the database software and enabling remote user interaction over a network triggers copyleft obligations, irrespective of binary distribution status.\n\n**Permitted Uses**\nDeployment of modified versions on backend servers is permitted. You may operate the software as a network service, charge for access, and integrate it into your infrastructure, provided all license conditions are satisfied. Internal deployment where no external users interact with the software over a network is also allowed.\n\n**Mandatory Obligations**\nPursuant to **Section 13 (Remote Network Interaction)**, because the modified software is interacted with remotely, you must offer all users interacting with it a mechanism to obtain the complete \"Corresponding Source\" of the modified version. This offer must be made via a network-accessible medium (e.g., a visible link in the user interface or a documented API endpoint) at no charge, and all copyright and license notices must be preserved.\n\n**Common Trap**\n**The \"SaaS Loophole\" Assumption:** Developers often mistakenly believe that because they are not \"distributing\" or \"conveying\" binaries (as defined in GPLv3), they are exempt from copyleft obligations. AGPLv3 specifically closes this loophole; remote network interaction is a distinct trigger for source disclosure, independent of whether a binary is ever transferred to the user's hardware.",
+      "orig_score": {
+        "words": 22,
+        "structure": 2.0,
+        "actionability": 0.0,
+        "trap_awareness": 5.0,
+        "term_retention": 6.67,
+        "composite": 3.08
+      },
+      "adap_score": {
+        "words": 214,
+        "structure": 10.0,
+        "actionability": 10.0,
+        "trap_awareness": 10.0,
+        "term_retention": 10.0,
+        "composite": 10.0
+      }
+    },
+    {
+      "prompt": "Can I dynamically link an LGPLv3 library in a closed-source commercial mobile app without releasing my proprietary app code?",
+      "original": "Yes, provided users can replace or relink the LGPLv3 library and you include the LGPLv3 notice and source code for the library itself.",
+      "adapted": "**Verdict**\nPermitted. Dynamically linking an LGPLv3 library within a closed-source commercial mobile application allows you to retain your proprietary app code without obligating its open-source release. Under LGPLv3 Section 4, this configuration creates a \"Combined Work\" rather than a derivative work of the entire application, preserving the closed-source status of your proprietary modules.\n\n**Permitted Uses**\nYou may commercially distribute the application under a proprietary license while keeping the source code of your main application confidential. Dynamic linking is explicitly authorized, allowing your proprietary application to utilize LGPLv3 library functions without triggering copyleft requirements, provided the library remains distinct and replaceable.\n\n**Mandatory Obligations**\nYou must provide the complete Corresponding Source for the LGPLv3 library, including any modifications made to it. You must ensure users can modify the library and relink it with the application, which typically requires providing the library as a separate shared object (e.g., .so or .dll) rather than statically linking it. You must include clear attribution, a copy of the LGPLv3 and GPLv3 license texts, and provide \"Installation Information\" necessary to install and execute modified versions of the library on the mobile device if it qualifies as a User Product.\n\n**Common Trap**\nFailing to account for mobile platform restrictions or static linking. If you statically link the library, the application becomes a \"derivative work,\" triggering requirements to release your proprietary object code or source. Furthermore, if App Store policies or device sandboxing (tivoization) prevent users from installing, relinking, or executing modified versions of the LGPLv3 library, you violate LGPLv3 Section 3 and Section 4, rendering the distribution non-compliant.",
+      "orig_score": {
+        "words": 23,
+        "structure": 2.0,
+        "actionability": 6.67,
+        "trap_awareness": 0.0,
+        "term_retention": 5.0,
+        "composite": 3.5
+      },
+      "adap_score": {
+        "words": 260,
+        "structure": 10.0,
+        "actionability": 10.0,
+        "trap_awareness": 10.0,
+        "term_retention": 10.0,
+        "composite": 10.0
+      }
+    }
+  ]
+}
