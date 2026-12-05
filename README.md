@@ -9,11 +9,17 @@
 [![Pairs: 45](https://img.shields.io/badge/instruction%20pairs-45-8a94a6)](original_dataset.csv)
 [![Quality: 6.0 → 8.8](https://img.shields.io/badge/Adaption%20quality-6.0%20→%208.8-2dd4bf)](assets/adaption_platform_gains.png)
 [![Composite: 3.36 → 9.65](https://img.shields.io/badge/rubric%20composite-3.36%20→%209.65-2dd4bf)](evaluation_results.json)
+[![AutoScientist: 77.4% win rate](https://img.shields.io/badge/AutoScientist-77.4%25%20win%20rate-2dd4bf)](#5-autoscientist-model-fine-tuning)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](app.py)
 
 > A developer-facing legal reasoning dataset and interactive copilot for the
 > questions that actually block shipping: *Can I link this? Can I train on it?
 > Does the AGPL network clause reach my API? What happens at 700M MAU?*
+>
+> **Dataset → adaptive pipeline → deployed model.** A 45-pair seed corpus
+> became structured compliance briefs, then trained a Llama 3.3 70B Instruct
+> adapter that **beats its own base model 77.4% to 22.6%** in head-to-head
+> AutoScientist evaluation.
 
 ---
 
@@ -37,7 +43,16 @@
 
 Two independent measurement layers agree: the Adaption platform's own
 `Measure` tab, and a task-specific compliance rubric run locally over all 45
-pairs.
+pairs. A third layer closes the loop — the fine-tuned model's head-to-head
+win rate against its own base model.
+
+### Headline result
+
+| Layer | Measurement | Result |
+| :--- | :--- | :--- |
+| Adaption platform | Quality score / grade | 6.0 → **8.8** · C → **B** · +46.7% |
+| Domain rubric (45 pairs) | Composite / 10 | 3.36 → **9.65** · +187.2% |
+| AutoScientist (70B adapter) | Head-to-head win rate | **77.4%** vs 22.6% base |
 
 ### Domain compliance rubric — 45 audited pairs
 
@@ -260,34 +275,65 @@ relaxation of legal accuracy.
 
 ## 5. AutoScientist model fine-tuning
 
-A fine-tuning run was launched on Adaption AutoScientist to test whether the
-adapted corpus teaches the brief structure to a model directly.
+**Status: `Success`** — the fine-tuning run completed and was evaluated by
+AutoScientist's head-to-head judge on the augmented dataset.
+
+The run tested whether the adapted corpus teaches the brief structure to a
+model directly, rather than only documenting it.
+
+![AutoScientist training dashboard: win rate, loss, learning rate and gradient norm](screenshots/04_autoscientist_gain_77_4.png)
+
+### Head-to-head result
+
+| Model | AutoScientist win rate |
+| :--- | ---: |
+| **Fine-tuned adapter** (`adapted`) | **77.4%** |
+| Unadapted base model (`base`) | 22.6% |
+
+**3.42× preference win rate** over base Llama 3.3 70B Instruct. This is the
+strongest single result in the project: the adapter is preferred by the judge
+roughly three times out of four when answering these licence questions.
+
+### Run configuration
 
 | Parameter | Value |
 | :--- | :--- |
+| **Run status** | `Success` |
+| **Model name / ID** | `adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5` |
+| **Base architecture** | Meta Llama 3.3 70B Instruct |
 | **Task** | Instruction Tuning |
-| **Model scope** | All sizes |
-| **Domain augmentation** | +9,978 same-domain Legal & Code rows |
-| **Seed corpus** | 45 adapted rows from `open_source_license_qa` |
-| **Total training mix** | 9,978 augmented + 45 adapted rows |
-| **Status** | **In Progress — metrics & model ID to be appended upon completion** |
+| **Model scope** | All sizes (sweep) |
+| **Augmented dataset** | `open_source_license_qa (augmented)` |
+| **Augmented dataset ID** | `0a0a91d2-d866-4456-8b43-e922f2992fc9` |
+| **Total rows** | **19,877** |
+| **Composition** | 45 adaptive compliance briefs + domain-matched augmentation (Legal 98% / Code 2%) |
+| **Avg. prompt length** | 235 words |
+| **Avg. completion length** | 571 words |
 
-| Result field | Value |
+### Instruction training curves (304 steps)
+
+| Metric | Observed behaviour |
 | :--- | :--- |
-| Model ID | _pending training completion_ |
-| Winning architecture | _pending training completion_ |
-| Final training loss | _pending training completion_ |
-| Eval loss | _pending training completion_ |
-| Held-out rubric composite | _pending training completion_ |
+| **Train & validation loss** | Smooth convergence from **~1.45 → ~0.65**; validation tracks training closely — **no overfitting** |
+| **Learning rate** | Linear warmup, then smooth cosine decay from **~2.0e-4 → 0.0** |
+| **Gradient norm** | Stable **~0.05–0.15** across all 304 steps |
 
-**Why augment with +9,978 rows?** Forty-five examples teach a *format* but not
-a *distribution*. Mixing in same-domain legal and code rows preserves general
-legal reasoning while the 45 adapted rows act as the structural anchor. This
-is the standard instruction-tuning trade-off: too little domain mass and the
-model overfits the brief template onto questions that don't warrant it; too
-much and the template washes out.
+### Export & deployment
 
-The demo (`app.py`) is already wired for the moment this finishes — see
+| Option | Detail |
+| :--- | :--- |
+| **Weights export** | Full adapter weights downloadable from Adaption |
+| **Adaption API** | `ADAPTION_API_KEY` + model ID `adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5` |
+| **Kaggle Connect** | One-click notebook integration |
+
+**Why augment to 19,877 rows?** Forty-five examples teach a *format* but not a
+*distribution*. Mixing in same-domain legal and code rows preserves general
+legal reasoning while the 45 adapted rows act as the structural anchor. The
+77.4% win rate is evidence the anchor held: the model kept the brief structure
+without collapsing into it on unrelated questions.
+
+The demo (`app.py`) ships with this model ID as its default metadata and runs
+100% locally with no API key — see
 [the AutoScientist hook](#autoscientist-endpoint-hook).
 
 ---
@@ -496,26 +542,31 @@ Example questions the matcher handles well:
 ### AutoScientist endpoint hook
 
 `app.py` is structured so live fine-tuned inference can be enabled without
-code changes. Set the environment variables and restart:
+code changes. The trained model ID is already the built-in default, so the UI
+displays real model metadata while continuing to run 100% locally.
 
 | Variable | Purpose |
 | :--- | :--- |
-| `ADAPTION_API_KEY` | Bearer token for the Adaption API |
-| `AUTOSCIENTIST_MODEL_ID` | Fine-tuned model identifier, once training completes |
+| `ADAPTION_API_KEY` | Bearer token for the Adaption API — **the only required variable** |
+| `AUTOSCIENTIST_MODEL_ID` | Overrides the default `adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5` |
 | `ADAPTION_API_URL` | Chat-completions style endpoint URL |
 | `ADAPTION_API_TIMEOUT` | Optional request timeout in seconds (default 30) |
 
 ```bash
+# Live inference against the fine-tuned 70B adapter
 set ADAPTION_API_KEY=...          # Windows (PowerShell: $env:ADAPTION_API_KEY="...")
-set AUTOSCIENTIST_MODEL_ID=...
-set ADAPTION_API_URL=...
 python app.py
+
+# Optional: point at a different model or endpoint
+set AUTOSCIENTIST_MODEL_ID=adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5
+set ADAPTION_API_URL=...
 ```
 
-When all three are present, free-text questions are answered by the live model;
-when any is missing — **or the call fails for any reason** — the app falls back
-to the local audited knowledge base automatically and labels the answer source
-in the UI. No secrets are hardcoded anywhere in the repository.
+When the key (and URL) are present, free-text questions are answered by the
+live model; when any is missing — **or the call fails for any reason** — the
+app falls back to the local audited knowledge base automatically and labels
+the answer source in the UI. No secrets are hardcoded anywhere in the
+repository.
 
 ### Reproduce the evaluation
 
@@ -554,7 +605,8 @@ licenseguard-ai-adaption/
 └── screenshots/
     ├── 01_adaption_profile_and_settings.png
     ├── 02_baseline_evaluation_grade_C.png
-    └── 03_measure_tab_after_quality_8_8.png
+    ├── 03_measure_tab_after_quality_8_8.png
+    └── 04_autoscientist_gain_77_4.png
 ```
 
 ---
@@ -575,8 +627,13 @@ licenseguard-ai-adaption/
 - **Retrieval demo, not a general assistant.** The app matches against 45
   audited scenarios. Off-domain questions will still return the nearest
   neighbour; read the confidence and the matched row.
-- **AutoScientist results are pending.** No fine-tuned model metrics are
-  claimed in this README beyond the run configuration.
+- **The 77.4% win rate is judge preference, not legal accuracy.** AutoScientist
+  compares two answers against each other on this dataset; it does not verify
+  either one against the licence text. Treat it as evidence the brief format is
+  preferred, not as a correctness guarantee.
+- **The fine-tuned model is not bundled in this repo.** Only the dataset,
+  rubric, and demo are here; weights live on Adaption. The demo therefore runs
+  against the audited knowledge base unless you supply an API key.
 - **Licence questions are jurisdiction-specific.** The corpus reasons about
   licence text, not about copyright exhaustion, fair use, or local statutory
   exceptions.
@@ -602,11 +659,14 @@ counsel before making business, product or distribution decisions.
 
 ## 11. Team
 
-**Joffin Ranjith A G** — solo participant
+**Joffin Ranjith A G**
 Adaption Dataset Challenge 2026 · Hackyard Technologies × Adaption
 
 - GitHub: [@joffinranjith](https://github.com/joffinranjith)
 - Email: joffinranjith@gmail.com
+
+**Sabari Murugesh S**
+Adaption Dataset Challenge 2026 · Hackyard Technologies × Adaption
 
 ---
 

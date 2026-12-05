@@ -16,16 +16,19 @@ with a licence-entity boost so that mentions such as "AGPLv3 Section 13" or
 
 Optional live inference
 -----------------------
-Set these environment variables to route answers through a fine-tuned
-AutoScientist endpoint once training completes:
+The app ships with the trained AutoScientist model ID as its default, so the
+UI always displays real model metadata. To route answers through the live
+endpoint, set:
 
-    ADAPTION_API_KEY         bearer token for the Adaption API
-    AUTOSCIENTIST_MODEL_ID   the fine-tuned model identifier
+    ADAPTION_API_KEY         bearer token for the Adaption API (required)
+    AUTOSCIENTIST_MODEL_ID   overrides the built-in default model ID
     ADAPTION_API_URL         full chat-completions style endpoint URL
     ADAPTION_API_TIMEOUT     optional request timeout in seconds (default 30)
 
-If they are unset — or the call fails — the app transparently serves the
-locally audited, rubric-scored completion instead. Nothing is hardcoded.
+The default model is `adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5`
+(Meta Llama 3.3 70B Instruct adapter, 77.4% AutoScientist win rate). With no
+API key the app runs 100% locally: it transparently serves the audited,
+rubric-scored completion instead. No secrets are hardcoded.
 
 Run:  python app.py
 """
@@ -314,14 +317,28 @@ def entity_boost(query: str, scenario: dict) -> float:
 # Optional live inference (AutoScientist)
 # ---------------------------------------------------------------------------
 
+# Completed fine-tuning run: Success, 77.4% vs 22.6% head-to-head win rate.
+AUTOSCIENTIST_MODEL_ID = "adaption_llama_3_3_70b_instru_open_source_license_qa_5aa863f5"
+AUTOSCIENTIST_BASE_MODEL = "Meta Llama 3.3 70B Instruct"
+AUTOSCIENTIST_WIN_RATE = "77.4%"
+AUTOSCIENTIST_DATASET_ID = "0a0a91d2-d866-4456-8b43-e922f2992fc9"
+
+
+def configured_model_id() -> str:
+    """Environment override, falling back to the trained adapter."""
+    return os.environ.get("AUTOSCIENTIST_MODEL_ID") or AUTOSCIENTIST_MODEL_ID
+
+
 def autoscientist_status() -> tuple[bool, str]:
     """Report whether a live fine-tuned endpoint is configured."""
     key = os.environ.get("ADAPTION_API_KEY")
-    model = os.environ.get("AUTOSCIENTIST_MODEL_ID")
     url = os.environ.get("ADAPTION_API_URL")
-    if key and model and url:
-        return True, f"Live AutoScientist model: {model}"
-    return False, "Local audited knowledge base · 45 rubric-scored scenarios"
+    if key and url:
+        return True, f"Live AutoScientist model · {configured_model_id()}"
+    return False, (
+        f"Local audited KB · 45 rubric-scored scenarios · "
+        f"trained adapter {AUTOSCIENTIST_MODEL_ID} ({AUTOSCIENTIST_WIN_RATE} win rate)"
+    )
 
 
 def call_autoscientist(prompt: str) -> str | None:
@@ -332,9 +349,9 @@ def call_autoscientist(prompt: str) -> str | None:
     transport/HTTP error so the caller can fall back to the local KB.
     """
     key = os.environ.get("ADAPTION_API_KEY")
-    model = os.environ.get("AUTOSCIENTIST_MODEL_ID")
+    model = configured_model_id()
     url = os.environ.get("ADAPTION_API_URL")
-    if not (key and model and url):
+    if not (key and url):
         return None
 
     try:
@@ -531,6 +548,9 @@ def respond(query: str, category: str, scenario_choice: str | None):
         f"**Composite:** {b['composite']:.2f} → {a['composite']:.2f}",
         f"**Checklist:** {scenario['checklist']} (Adaption verification)",
         f"**Dataset ID:** `{DATASET_ID}`",
+        f"**Trained adapter:** `{configured_model_id()}`",
+        f"**Base:** {AUTOSCIENTIST_BASE_MODEL} · **AutoScientist win rate:** "
+        f"{AUTOSCIENTIST_WIN_RATE}",
     ]
     if scenario["persona"]:
         persona_line = next(
@@ -616,7 +636,8 @@ def stats_header() -> str:
         f"<div class='lg-stat'><span>+{gain:.0f}%</span><label>relative quality gain</label></div>"
         f"<div class='lg-stat'><span>{word_before:.1f} → {word_after:.1f}</span>"
         "<label>avg. completion words</label></div>"
-        f"<div class='lg-stat'><span>100%</span><label>critical legal term retention</label></div>"
+        f"<div class='lg-stat'><span>{AUTOSCIENTIST_WIN_RATE}</span>"
+        "<label>AutoScientist win rate</label></div>"
         "</div>"
         f"<p class='lg-kb'>{KB_STATUS}</p>"
         "</div>"
