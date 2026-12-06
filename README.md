@@ -659,14 +659,12 @@ counsel before making business, product or distribution decisions.
 
 ## 11. Team
 
-**Joffin Ranjith A G**
+**Joffin Ranjith A G** — solo participant
+
 Adaption Dataset Challenge 2026 · Hackyard Technologies × Adaption
 
 - GitHub: [@joffinranjith](https://github.com/joffinranjith)
 - Email: joffinranjith@gmail.com
-
-**Sabari Murugesh S**
-Adaption Dataset Challenge 2026 · Hackyard Technologies × Adaption
 
 ---
 
